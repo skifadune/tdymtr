@@ -1,4 +1,4 @@
-export const APP_VERSION='2.5.0';
+export const APP_VERSION='2.6.0';
 export const APP_ORIGIN=typeof location==='undefined'?'':location.origin;
 export const LEGACY_ORIGIN='';
 export function installationMessage(){return null;}
