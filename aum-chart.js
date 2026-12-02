@@ -1,0 +1,20 @@
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+export function aumLine(points,label,format){
+ if(!points.length)return '<p class="tiny">Save your first AUM snapshot to start.</p>';
+ const lo=Math.min(...points.map(p=>p.value)),hi=Math.max(...points.map(p=>p.value)),pad=Math.max((hi-lo)*.1,hi*.01,1),a=lo-pad,b=hi+pad,start=Date.parse(points[0].date),end=Date.parse(points.at(-1).date);
+ const rows=points.map(p=>({date:p.date,x:40+(Date.parse(p.date)-start)/Math.max(864e5,end-start)*500,y:164-(p.value-a)/(b-a)*138,label:format(p.value),historical:p.source==='historical'}));
+ return `<div class="aum-value-inspector" data-chart-points="${esc(JSON.stringify(rows))}"><div class="aum-chart-readout" aria-live="polite">Hold or drag to inspect</div><svg class="wealth-line" viewBox="0 0 570 200" tabindex="0" role="img" aria-label="${esc(label)}. Hold or drag for date and value. Use left and right arrow keys."><path d="M40 20V166H550" fill="none" stroke="var(--muted)" stroke-width="1"/><text x="40" y="14" fill="var(--muted)" font-size="10">${esc(format(hi))}</text><polyline points="${rows.map(p=>p.x+','+p.y).join(' ')}" fill="none" stroke="var(--lime)" stroke-width="3" stroke-linejoin="round"/>${rows.map(p=>`<circle cx="${p.x}" cy="${p.y}" r="3" fill="${p.historical?'var(--theme-warm,#edce78)':'var(--lime)'}"><title>${p.date}: ${esc(p.label)}</title></circle>`).join('')}<line class="aum-crosshair" x1="0" y1="20" x2="0" y2="166" hidden/><circle class="aum-selected-point" r="5" hidden/><text x="40" y="190" fill="var(--muted)" font-size="10">${rows[0].date}</text><text x="550" y="190" text-anchor="end" fill="var(--muted)" font-size="10">${rows.at(-1).date}</text></svg></div>`;
+}
+let bound=false;
+export function nearestAumPoint(rows,x){let low=0,high=rows.length-1;while(low<high){const middle=Math.ceil((low+high)/2);if(rows[middle].x<=x)low=middle;else high=middle-1;}const next=Math.min(rows.length-1,low+1);return Math.abs(rows[next].x-x)<=Math.abs(rows[low].x-x)?next:low;}
+export function bindAumChart(){
+ if(bound)return;bound=true;
+ const cached=new WeakMap(),points=box=>{if(!cached.has(box))cached.set(box,JSON.parse(box.dataset.chartPoints));return cached.get(box);};
+ function select(box,index){const rows=points(box),p=rows[index];if(!p||box.dataset.selectedIndex===String(index))return;box.dataset.selectedIndex=index;box.querySelector('.aum-chart-readout').textContent=p.date+' · '+p.label+(p.historical?' · historical total':'');const line=box.querySelector('.aum-crosshair'),dot=box.querySelector('.aum-selected-point');line.removeAttribute('hidden');dot.removeAttribute('hidden');line.setAttribute('x1',p.x);line.setAttribute('x2',p.x);dot.setAttribute('cx',p.x);dot.setAttribute('cy',p.y);}
+ function atPointer(e){const box=e.target.closest?.('.aum-value-inspector');if(!box)return;const svg=box.querySelector('svg'),matrix=svg.getScreenCTM();if(!matrix)return;const x=new DOMPoint(e.clientX,e.clientY).matrixTransform(matrix.inverse()).x;select(box,nearestAumPoint(points(box),x));}
+ document.addEventListener('pointerdown',e=>{const box=e.target.closest?.('.aum-value-inspector');if(!box)return;atPointer(e);box.querySelector('svg').setPointerCapture?.(e.pointerId);});
+ document.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'||e.buttons)atPointer(e);});
+ document.addEventListener('keydown',e=>{const box=e.target.closest?.('.aum-value-inspector');if(!box||!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;e.preventDefault();const rows=JSON.parse(box.dataset.chartPoints),current=Number(box.dataset.selectedIndex??rows.length-1),index=e.key==='Home'?0:e.key==='End'?rows.length-1:Math.min(rows.length-1,Math.max(0,current+(e.key==='ArrowLeft'?-1:1)));select(box,index);});
+ document.addEventListener('contextmenu',e=>{if(e.target.closest?.('.aum-value-inspector'))e.preventDefault();});
+ for(const type of ['touchstart','touchend'])document.addEventListener(type,e=>{if(e.target.closest?.('.aum-value-inspector'))e.stopPropagation();},true);
+}

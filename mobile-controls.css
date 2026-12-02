@@ -1,0 +1,48 @@
+/* Shared native-control treatment for Chromium/Android and Safari. */
+:root[data-theme=dark]{color-scheme:dark}
+:root[data-theme=light]{color-scheme:light}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif}
+button,input,select,textarea{font-family:inherit}
+button,a,input,select,textarea{-webkit-tap-highlight-color:transparent}
+button,input:not([type=checkbox]):not([type=radio]),select,textarea{appearance:none;-webkit-appearance:none}
+input:not([type=checkbox]):not([type=radio]),select,textarea{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:.75rem;max-width:100%;min-width:0}
+input::placeholder,textarea::placeholder{color:var(--muted);opacity:.8}
+select{padding-inline-end:2.5rem;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%238b99aa' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right .875rem center;background-size:1rem}
+option{background:var(--panel);color:var(--text)}
+input:is([type=checkbox],[type=radio]){accent-color:var(--lime);flex-shrink:0}
+button:disabled{cursor:default;opacity:.45}
+:is(button,a,input,select,textarea):focus-visible{outline:2px solid var(--lime);outline-offset:3px}
+.btn.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--line)}
+.simple-wallet .split-row{flex-wrap:wrap;gap:1rem}
+.simple-wallet h2{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#money-options-form .tiny{line-height:1.6}
+#money-options-form .more-toggle{min-height:3.25rem}
+.more-toggle input[type=checkbox],#money-options-form input[type=checkbox]{appearance:none;-webkit-appearance:none;position:relative;width:44px;height:26px;border:1px solid var(--line);border-radius:20px;background:var(--panel2);padding:0;cursor:pointer;transition:background .18s ease}
+.more-toggle input[type=checkbox]::before{content:'';position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:var(--muted);transition:transform .18s ease,background .18s ease}
+.more-toggle input[type=checkbox]:checked{background:var(--lime);border-color:var(--lime)}
+.more-toggle input[type=checkbox]:checked::before{transform:translateX(18px);background:var(--primary-ink,var(--bg))}
+@media(max-width:700px){
+ .btn{min-height:max(44px,2.75rem);padding:.625rem .875rem;font-size:.875rem;line-height:1.3;display:inline-flex;align-items:center;justify-content:center;gap:.5rem;white-space:normal}
+ .btn.small{min-height:max(44px,2.75rem);font-size:.8125rem}
+ .icon-btn{min-width:max(44px,2.75rem);min-height:max(44px,2.75rem);flex-shrink:0}
+ .text-btn{min-height:max(44px,2.75rem);display:inline-flex;align-items:center;justify-content:center}
+ input:not([type=checkbox]):not([type=radio]),select,textarea{font-size:1rem;min-height:2.875rem;line-height:1.4}
+ .field>span{font-size:.875rem;line-height:1.4}
+ .actions,.form-actions,.wealth-actions{flex-wrap:wrap;gap:.625rem}
+ .form-actions>.btn{flex:1 1 8rem}
+ .tabs button{min-height:max(44px,2.75rem);font-size:.8125rem;padding:.625rem .5rem}
+ .tabs{min-width:0;overflow-x:auto;max-width:100%}
+ .monthly-wallet>.split-row{flex-wrap:wrap;gap:.875rem}
+ .monthly-wallet h2{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+ .summary-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .summary-grid .stat-value{font-size:clamp(1rem,4.4vw,1.5rem);overflow-wrap:anywhere}
+ .summary-grid .stat-label,.summary-grid .stat-foot{font-size:.75rem;line-height:1.5}
+ .more-grid,.more-section,.inline-fields>*{min-width:0}
+ .sidebar{background:var(--panel);border-color:var(--line)}
+ .sidebar .nav a{min-height:3rem}
+ dialog{width:min(34rem,calc(100vw - 1.5rem));max-height:calc(100dvh - 2rem);overflow-y:auto;overscroll-behavior:contain}
+ .set-table input{min-height:2.5rem;padding-inline:.25rem}
+ .set-table .check-btn{min-height:2.5rem}
+}
+@media(max-width:360px){.inline-fields{grid-template-columns:minmax(0,1fr)}.summary-grid{grid-template-columns:minmax(0,1fr)}.summary-grid .stat-value{font-size:1.5rem}.summary-grid .card{padding:1rem}.more-button{padding-inline:.625rem}}
+@media(forced-colors:active){button,input,select,textarea{appearance:auto}select{background-image:none}}

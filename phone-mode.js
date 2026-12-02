@@ -1,0 +1,2 @@
+export function phoneMode(data){const next=structuredClone(data);next.settings.aumEnabled=false;next.settings.manualAum=true;return next;}
+export function requirePhoneBalance(next,previous,{restore=false}={}){if(!restore&&!next.moneyLedger&&!next.settings.simpleWallet&&JSON.stringify(next.transactions)!==JSON.stringify(previous.transactions))throw Error('Set your starting balances in Money preferences before recording spending or top ups.');}
